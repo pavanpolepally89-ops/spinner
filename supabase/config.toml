@@ -1,0 +1,3 @@
+[functions.draw-prize]
+verify_jwt = false
+entrypoint = "./functions/draw-prize/index.ts"
