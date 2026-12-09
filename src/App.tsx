@@ -8,12 +8,16 @@ import {
   Gift,
   Headphones,
   LoaderCircle,
+  MapPin,
   PackageCheck,
+  Phone,
   RefreshCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Trophy,
+  Volume2,
+  VolumeX,
   X,
   Zap,
 } from 'lucide-react';
@@ -63,8 +67,12 @@ function App() {
   const [pendingPrize, setPendingPrize] = useState<DrawResponse | null>(null);
   const [result, setResult] = useState<DrawResponse | null>(null);
   const [isResultOpen, setIsResultOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundError, setSoundError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const drawLockRef = useRef(false);
+  const revealLockRef = useRef(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     try {
@@ -85,6 +93,71 @@ function App() {
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [isResultOpen]);
+
+  useEffect(() => () => {
+    const audioContext = audioContextRef.current;
+    if (audioContext && audioContext.state !== 'closed') void audioContext.close();
+  }, []);
+
+  const toggleSound = (): void => {
+    if (soundEnabled) {
+      setSoundEnabled(false);
+      setSoundError(null);
+      return;
+    }
+
+    try {
+      const audioContext = audioContextRef.current ?? new AudioContext();
+      audioContextRef.current = audioContext;
+      void audioContext.resume()
+        .then(() => {
+          setSoundEnabled(true);
+          setSoundError(null);
+        })
+        .catch((audioError: unknown) => {
+          console.error('Could not enable prize sounds', audioError);
+          setSoundError('Sound effects are unavailable in this browser.');
+        });
+    } catch (audioError) {
+      console.error('Could not enable prize sounds', audioError);
+      setSoundError('Sound effects are unavailable in this browser.');
+    }
+  };
+
+  const playTone = (
+    frequency: number,
+    duration: number,
+    type: OscillatorType,
+    delay: number,
+    volume: number,
+  ): void => {
+    const audioContext = audioContextRef.current;
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+
+    const startAt = audioContext.currentTime + delay;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, startAt);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(startAt);
+    oscillator.stop(startAt + duration + 0.02);
+  };
+
+  const playWheelStopSound = (): void => {
+    playTone(560, 0.09, 'triangle', 0, 0.035);
+    playTone(310, 0.2, 'sine', 0.07, 0.035);
+  };
+
+  const playPrizeRevealSound = (): void => {
+    [523, 659, 784, 1047].forEach((frequency, index) => {
+      playTone(frequency, 0.32, 'sine', index * 0.11, index === 3 ? 0.018 : 0.028);
+    });
+  };
 
   const handleContinue = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -135,6 +208,7 @@ function App() {
     setIsResultOpen(false);
     setIsDrawing(true);
     drawLockRef.current = true;
+    revealLockRef.current = false;
 
     let reservation: ReturnType<typeof reserveSpin>;
     try {
@@ -186,8 +260,17 @@ function App() {
   };
 
   const handleWheelTransition = (event: TransitionEvent<HTMLDivElement>): void => {
-    if (event.propertyName !== 'transform' || !pendingPrize) return;
+    if (event.propertyName !== 'transform' || !pendingPrize || !drawLockRef.current || revealLockRef.current) return;
 
+    revealLockRef.current = true;
+    try {
+      playWheelStopSound();
+      playPrizeRevealSound();
+    } catch (audioError) {
+      console.error('Could not play prize reveal sounds', audioError);
+      setSoundEnabled(false);
+      setSoundError('Sound effects are unavailable in this browser.');
+    }
     setIsDrawing(false);
     drawLockRef.current = false;
     setResult(pendingPrize);
@@ -223,9 +306,10 @@ function App() {
       <section className="hero page-width">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-line" /> Your chance to win</div>
-          <h1>One spin.<br /><em>Something useful.</em></h1>
+          <h1 className="store-title">Mytrimobiles</h1>
+          <StoreContact />
           <p className="hero-description">
-            Pick up a practical tech essential for your everyday carry. Every result is drawn for you, then the wheel brings it to life.
+            Discover practical mobile accessories and spin to reveal your prize.
           </p>
           <div className="hero-proof">
             <div className="proof-icon"><ShieldCheck size={20} /></div>
@@ -236,22 +320,31 @@ function App() {
           </div>
         </div>
 
-        <div className="wheel-stage" aria-label="Prize wheel">
+        <div className={`wheel-stage${result ? ' has-winner' : ''}`} aria-label="Prize wheel">
           <div className="wheel-halo" />
           <div className="wheel-pointer" aria-hidden="true"><ArrowDown size={22} strokeWidth={2.5} /></div>
           <div
-            className={`prize-wheel${isDrawing ? ' is-spinning' : ''}`}
+            className={`prize-wheel${isDrawing ? ' is-spinning' : ''}${result ? ' has-winner' : ''}`}
             onTransitionEnd={handleWheelTransition}
             style={{ transform: `rotate(${rotation}deg)`, background: wheelBackground }}
             role="img"
             aria-label="Prize wheel with eight prize segments"
           >
             <div className="wheel-inner-ring" />
+            {result && (
+              <div
+                className="winner-segment-highlight"
+                aria-hidden="true"
+                style={{
+                  background: `conic-gradient(from ${prizes.findIndex((prize) => prize.key === result.prizeKey) * sectorAngle - 22.5}deg, rgba(255,255,255,.42) 0deg 45deg, transparent 45deg 360deg)`,
+                }}
+              />
+            )}
             {prizes.map((prize, index) => {
               const angle = index * sectorAngle;
               return (
                 <div
-                  className={`wheel-label${prize.active ? '' : ' is-disabled'}`}
+                  className={`wheel-label${prize.active ? '' : ' is-disabled'}${result?.prizeKey === prize.key ? ' is-winner' : ''}`}
                   key={prize.key}
                   style={{ transform: `rotate(${angle}deg) translateY(calc(-1 * var(--label-radius))) rotate(${-angle}deg)` }}
                 >
@@ -271,7 +364,19 @@ function App() {
         <div className="action-panel">
           <div className="action-panel-top">
             <span className="panel-kicker">Ready when you are</span>
-            <span className="draw-count"><span className="live-dot" /> Live prize draw</span>
+            <div className="action-panel-controls">
+              <span className="draw-count"><span className="live-dot" /> Live prize draw</span>
+              <button
+                className="sound-toggle"
+                type="button"
+                aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                aria-pressed={soundEnabled}
+                onClick={toggleSound}
+              >
+                {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                <span>Sound {soundEnabled ? 'On' : 'Off'}</span>
+              </button>
+            </div>
           </div>
           <button className="draw-button" onClick={handleDraw} disabled={isDrawing} type="button">
             {isDrawing ? <LoaderCircle className="spin-icon" size={20} /> : <ArrowRight size={20} />}
@@ -281,6 +386,7 @@ function App() {
           {error && <p className="error-message" role="alert">{error}</p>}
           {eligibilityMessage && <p className="error-message" role="alert">{eligibilityMessage}</p>}
           {storageError && <p className="error-message" role="alert">{storageError}</p>}
+          {soundError && <p className="error-message" role="status">{soundError}</p>}
         </div>
       </section>
 
@@ -328,7 +434,8 @@ function App() {
               <span className="gate-chip"><span className="live-dot" /> PERSONAL SPIN PASS</span>
             </div>
             <span className="eyebrow"><span className="eyebrow-line" /> Your chance to win</span>
-            <h1>One spin.<br /><em>Something useful.</em></h1>
+            <h1 className="store-title">Mytrimobiles</h1>
+            <StoreContact />
             <p className="gate-description">Enter your mobile number to check your spin eligibility and unlock the wheel.</p>
 
             <form className="phone-form" noValidate onSubmit={handleContinue}>
@@ -377,19 +484,41 @@ function App() {
 
       {isResultOpen && result && winningPrize && (
         <div className="prize-modal-backdrop" role="presentation" onClick={() => setIsResultOpen(false)}>
-          <div className="prize-modal" role="dialog" aria-modal="true" aria-labelledby="prize-dialog-title" onClick={(event) => event.stopPropagation()}>
+          <div className="celebration-particles" aria-hidden="true">
+            {Array.from({ length: 20 }, (_, index) => <span className="celebration-piece" key={index} />)}
+          </div>
+          <div className="prize-modal prize-reveal-modal" role="dialog" aria-modal="true" aria-labelledby="prize-dialog-title" onClick={(event) => event.stopPropagation()}>
             <button className="modal-close" type="button" aria-label="Close prize reveal" onClick={() => setIsResultOpen(false)}><X size={18} /></button>
             <div className="modal-image-wrap">
+              <div className="reveal-spotlight" aria-hidden="true" />
               <img src={winningPrize.imageUrl} alt={winningPrize.imageAlt} className="modal-image" />
+              <div className="gift-reveal" aria-hidden="true">
+                <div className="gift-glow" />
+                <div className="gift-box">
+                  <span className="gift-box-base" />
+                  <span className="gift-box-ribbon" />
+                  <span className="gift-box-lid" />
+                  <span className="gift-bow-loop gift-bow-left" />
+                  <span className="gift-bow-loop gift-bow-right" />
+                </div>
+              </div>
+              <div className="reveal-sparkles" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, index) => <span key={index} />)}
+              </div>
               <span className="modal-confetti modal-confetti-one" />
               <span className="modal-confetti modal-confetti-two" />
               <span className="modal-confetti modal-confetti-three" />
+              <span className="modal-confetti modal-confetti-four" />
+              <span className="modal-confetti modal-confetti-five" />
+              <span className="modal-confetti modal-confetti-six" />
             </div>
             <div className="modal-content">
-              <span className="result-label"><CheckCircle2 size={15} /> Prize unlocked</span>
-              <h2 id="prize-dialog-title">{result.prizeName}</h2>
-              <p>Your result is confirmed.</p>
-              <button className="modal-action" type="button" onClick={() => setIsResultOpen(false)}>Keep my prize <CheckCircle2 size={17} /></button>
+              <span className="result-label"><Sparkles size={15} /> Prize unlocked</span>
+              <h2 id="prize-dialog-title" className="modal-congratulations">CONGRATULATIONS!</h2>
+              <p className="modal-subtitle">You&apos;ve won something special!</p>
+              <h3 className="modal-prize-name">{result.prizeName}</h3>
+              <p className="modal-confirmation">Your result is confirmed.</p>
+              <button className="modal-action" type="button" onClick={() => setIsResultOpen(false)}>Awesome! <CheckCircle2 size={18} /></button>
             </div>
           </div>
         </div>
@@ -405,6 +534,15 @@ function App() {
 
 function RefreshIcon() {
   return <RefreshCcw size={16} />;
+}
+
+function StoreContact() {
+  return (
+    <address className="store-details">
+      <span><MapPin size={15} /> Choutuppal</span>
+      <a href="tel:+919703145044"><Phone size={14} /> +91 9703145044</a>
+    </address>
+  );
 }
 
 export default App;
