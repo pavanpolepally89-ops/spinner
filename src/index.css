@@ -164,6 +164,38 @@ h1 em, h2 em { color: #ff8bab; background: linear-gradient(95deg, #ff6b9b 4%, #f
 .modal-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 49px; margin-top: 22px; padding: 13px 18px; border: 1px solid rgba(255,255,255,.35); border-radius: 12px; color: #fff; background: linear-gradient(100deg, #ff4d91, #a34aff 58%, #5966ff); box-shadow: 0 8px 25px rgba(157, 73, 255, .25); cursor: pointer; font-size: 12px; font-weight: 800; transition: filter .2s, transform .2s; }
 .modal-action:hover { filter: brightness(1.12); transform: translateY(-1px); }
 
+.member-nav { display: flex; align-items: center; gap: 10px; }
+.change-number-button { padding: 9px 12px; border: 1px solid rgba(180, 195, 255, .25); border-radius: 999px; color: #e4eaff; background: rgba(36, 47, 88, .6); cursor: pointer; font-size: 10px; font-weight: 700; transition: background .2s, border-color .2s; }
+.change-number-button:hover:not(:disabled) { border-color: rgba(101, 239, 206, .55); background: rgba(35, 75, 91, .75); }
+.change-number-button:disabled { cursor: wait; opacity: .55; }
+
+.phone-gate { min-height: min(790px, calc(100vh - 150px)); display: grid; place-items: center; padding: 44px 0 54px; }
+.phone-gate-card { width: min(520px, 100%); padding: clamp(26px, 5vw, 46px); border: 1px solid rgba(175, 193, 255, .24); border-radius: 28px; background: linear-gradient(145deg, rgba(38, 48, 91, .82), rgba(15, 23, 52, .94)); box-shadow: 0 28px 80px rgba(0,0,0,.33), inset 0 1px 0 rgba(255,255,255,.1); backdrop-filter: blur(18px); }
+.gate-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+.gate-icon { display: grid; place-items: center; width: 50px; height: 50px; border: 1px solid rgba(103, 226, 255, .4); border-radius: 16px; color: #d3fbff; background: linear-gradient(145deg, rgba(62, 126, 255, .55), rgba(143, 69, 255, .55)); box-shadow: 0 0 25px rgba(76, 134, 255, .22), inset 0 1px 0 rgba(255,255,255,.2); }
+.gate-chip { display: inline-flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid rgba(101, 239, 206, .23); border-radius: 999px; color: #b6f9e9; background: rgba(23, 89, 84, .25); font: 500 9px 'DM Mono', monospace; letter-spacing: .1em; }
+.phone-gate-card h1 { margin-top: 19px; font-size: clamp(42px, 5vw, 57px); }
+.gate-description { max-width: 390px; margin: 18px 0 28px; color: #aab8d5; font-size: 13px; line-height: 1.75; }
+.phone-form label { display: block; margin-bottom: 9px; color: #eaf0ff; font-size: 11px; font-weight: 800; }
+.phone-input { min-height: 58px; display: flex; align-items: center; gap: 13px; padding: 0 15px; border: 1px solid rgba(173, 194, 255, .25); border-radius: 13px; background: rgba(8, 15, 36, .72); transition: border-color .2s, box-shadow .2s; }
+.phone-input:focus-within { border-color: rgba(105, 211, 255, .78); box-shadow: 0 0 0 4px rgba(89, 142, 255, .15); }
+.phone-input.has-error { border-color: #ff6a90; }
+.country-code { color: #c2caff; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.phone-divider { width: 1px; height: 24px; background: rgba(185, 202, 255, .24); }
+.phone-input input { min-width: 0; flex: 1; border: 0; outline: 0; color: #fff; background: transparent; font: 600 15px 'Manrope', sans-serif; letter-spacing: .06em; }
+.phone-input input::placeholder { color: #7383a7; font-weight: 500; letter-spacing: 0; }
+.phone-digit-count { color: #8091b4; font: 500 9px 'DM Mono', monospace; white-space: nowrap; }
+.field-error { margin: 9px 0 0; color: #ff9aaf; font-size: 11px; line-height: 1.5; }
+.continue-button { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 15px; border: 1px solid rgba(255,255,255,.4); border-radius: 13px; color: #fff; background: linear-gradient(100deg, #ff4d91, #a34aff 58%, #5966ff); box-shadow: 0 8px 26px rgba(157, 73, 255, .3), inset 0 1px 0 rgba(255,255,255,.3); cursor: pointer; font-size: 12px; font-weight: 800; transition: transform .2s, filter .2s, box-shadow .2s; }
+.continue-button:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 12px 30px rgba(157, 73, 255, .42); transform: translateY(-2px); }
+.continue-button:disabled { cursor: not-allowed; opacity: .55; }
+.gate-assurance { display: flex; align-items: center; gap: 12px; margin-top: 27px; padding: 14px; border: 1px solid rgba(101, 239, 206, .2); border-radius: 14px; background: rgba(20, 86, 82, .2); }
+.gate-assurance-icon { display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; color: #a6ffe8; background: rgba(35, 191, 166, .2); }
+.gate-assurance strong, .gate-assurance span { display: block; }
+.gate-assurance strong { color: #e9fff8; font-size: 10px; }
+.gate-assurance span { margin-top: 4px; color: #9db9c2; font-size: 9px; }
+.privacy-note { margin: 17px 0 0; color: #7e8eaf; font: 500 9px 'DM Mono', monospace; text-align: center; }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modal-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -183,6 +215,11 @@ h1 em, h2 em { color: #ff8bab; background: linear-gradient(95deg, #ff6b9b 4%, #f
   .brand-lockup { gap: 10px; font-size: 19px; }
   .brand-mark { width: 34px; height: 34px; }
   .topbar-note { padding: 9px 11px; font-size: 8px; }
+  .member-nav { gap: 7px; }
+  .change-number-button { padding: 8px 10px; font-size: 9px; }
+  .phone-gate { min-height: calc(100svh - 135px); padding: 32px 0 40px; }
+  .phone-gate-card { border-radius: 23px; }
+  .gate-card-top { margin-bottom: 27px; }
   .hero { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 48px 0 42px; }
   .hero-copy { padding: 0; text-align: center; }
   .hero-copy .eyebrow, .hero-proof { justify-content: center; }
@@ -221,6 +258,11 @@ h1 em, h2 em { color: #ff8bab; background: linear-gradient(95deg, #ff6b9b 4%, #f
 @media (max-width: 430px) {
   .page-width { width: calc(100% - 30px); }
   .topbar-note { gap: 7px; font-size: 7px; }
+  .member-nav .topbar-note { padding-inline: 8px; }
+  .member-nav .change-number-button { padding: 7px 8px; }
+  .gate-chip { gap: 7px; padding: 8px 9px; font-size: 8px; }
+  .gate-card-top { margin-bottom: 22px; }
+  .phone-gate-card { padding: 23px 18px; }
   .hero { padding-top: 42px; }
   h1 { font-size: clamp(43px, 11.6vw, 54px); }
   .wheel-stage { min-height: 390px; }

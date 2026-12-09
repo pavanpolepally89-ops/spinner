@@ -1,4 +1,4 @@
-import { useEffect, useState, type TransitionEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type TransitionEvent } from 'react';
 import {
   ArrowRight,
   Cable,
@@ -18,6 +18,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { drawPrize, type DrawResponse, type PrizeKey } from '@/lib/prizeDraw';
+import {
+  checkSpinEligibility,
+  cleanupExpiredSpins,
+  releaseSpinReservation,
+  reserveSpin,
+} from '@/lib/spinLimit';
 
 type Prize = {
   key: PrizeKey;
@@ -49,10 +55,25 @@ const wheelBackground = `conic-gradient(from -22.5deg, ${prizes
 function App() {
   const [rotation, setRotation] = useState(0);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [activeMobileNumber, setActiveMobileNumber] = useState<string | null>(null);
+  const [mobileError, setMobileError] = useState<string | null>(null);
+  const [eligibilityMessage, setEligibilityMessage] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [pendingPrize, setPendingPrize] = useState<DrawResponse | null>(null);
   const [result, setResult] = useState<DrawResponse | null>(null);
   const [isResultOpen, setIsResultOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const drawLockRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      cleanupExpiredSpins();
+    } catch (spinHistoryError) {
+      console.error('Could not clean up expired spin history', spinHistoryError);
+      setStorageError('Spin history is unavailable in this browser. Enable local storage and try again.');
+    }
+  }, []);
 
   useEffect(() => {
     if (!isResultOpen) return;
@@ -65,13 +86,76 @@ function App() {
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [isResultOpen]);
 
+  const handleContinue = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const cleanedNumber = mobileNumber.trim();
+
+    if (!/^\d{10}$/.test(cleanedNumber)) {
+      setMobileError('Enter exactly 10 digits to continue.');
+      return;
+    }
+
+    setMobileError(null);
+    setEligibilityMessage(null);
+    setStorageError(null);
+
+    try {
+      const eligibility = checkSpinEligibility(cleanedNumber);
+
+      if (!eligibility.allowed) {
+        setEligibilityMessage('This mobile number has already participated.');
+        return;
+      }
+
+      setMobileNumber(cleanedNumber);
+      setActiveMobileNumber(cleanedNumber);
+    } catch (spinHistoryError) {
+      console.error('Could not check mobile number spin eligibility', spinHistoryError);
+      setStorageError('We could not check this browser’s spin history. Enable local storage and try again.');
+    }
+  };
+
+  const handleChangeNumber = (): void => {
+    setActiveMobileNumber(null);
+    setMobileNumber('');
+    setMobileError(null);
+    setEligibilityMessage(null);
+    setStorageError(null);
+    setIsResultOpen(false);
+    setResult(null);
+    setError(null);
+  };
+
   const handleDraw = async (): Promise<void> => {
-    if (isDrawing) return;
+    if (isDrawing || drawLockRef.current || !activeMobileNumber) return;
 
     setError(null);
+    setEligibilityMessage(null);
     setResult(null);
     setIsResultOpen(false);
     setIsDrawing(true);
+    drawLockRef.current = true;
+
+    let reservation: ReturnType<typeof reserveSpin>;
+    try {
+      reservation = reserveSpin(activeMobileNumber);
+    } catch (spinHistoryError) {
+      console.error('Could not reserve this mobile number spin', spinHistoryError);
+      setStorageError('We could not save this spin in the browser. Enable local storage and try again.');
+      setIsDrawing(false);
+      drawLockRef.current = false;
+      return;
+    }
+
+    if (!reservation.allowed) {
+      setEligibilityMessage('This mobile number has already participated.');
+      setIsDrawing(false);
+      drawLockRef.current = false;
+      return;
+    }
+
+    const reservedAt = reservation.reservedAt;
+    setStorageError(null);
 
     try {
       const draw = await drawPrize();
@@ -88,7 +172,15 @@ function App() {
       setPendingPrize(draw);
       setRotation(rotation + extraRotation);
     } catch {
+      try {
+        releaseSpinReservation(activeMobileNumber, reservedAt);
+      } catch (spinHistoryError) {
+        console.error('Could not release the failed spin reservation', spinHistoryError);
+        setStorageError('We could not update this browser’s spin history. Please refresh and try again.');
+      }
+
       setIsDrawing(false);
+      drawLockRef.current = false;
       setError('We could not complete the draw. Please try again.');
     }
   };
@@ -97,6 +189,7 @@ function App() {
     if (event.propertyName !== 'transform' || !pendingPrize) return;
 
     setIsDrawing(false);
+    drawLockRef.current = false;
     setResult(pendingPrize);
     setIsResultOpen(true);
     setPendingPrize(null);
@@ -115,9 +208,18 @@ function App() {
           <div className="brand-mark"><Sparkles size={16} strokeWidth={2.5} /></div>
           <span>prize<span className="brand-accent">drop</span></span>
         </div>
-        <div className="topbar-note"><span className="live-dot" /> Ready to play</div>
+        {activeMobileNumber ? (
+          <div className="member-nav">
+            <span className="topbar-note"><span className="live-dot" /> +91 ******{activeMobileNumber.slice(-4)}</span>
+            <button className="change-number-button" type="button" onClick={handleChangeNumber} disabled={isDrawing}>Change</button>
+          </div>
+        ) : (
+          <div className="topbar-note"><span className="live-dot" /> Ready to play</div>
+        )}
       </nav>
 
+      {activeMobileNumber ? (
+        <>
       <section className="hero page-width">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-line" /> Your chance to win</div>
@@ -175,8 +277,10 @@ function App() {
             {isDrawing ? <LoaderCircle className="spin-icon" size={20} /> : <ArrowRight size={20} />}
             <span>{isDrawing ? 'Waiting for your result' : 'Spin to reveal'}</span>
           </button>
-          <p className="button-note"><Sparkles size={13} /> Your prize is revealed after the spin.</p>
+          <p className="button-note"><Sparkles size={13} /> Your prize is revealed after the wheel stops.</p>
           {error && <p className="error-message" role="alert">{error}</p>}
+          {eligibilityMessage && <p className="error-message" role="alert">{eligibilityMessage}</p>}
+          {storageError && <p className="error-message" role="alert">{storageError}</p>}
         </div>
       </section>
 
@@ -215,6 +319,61 @@ function App() {
           })}
         </div>
       </section>
+        </>
+      ) : (
+        <section className="phone-gate page-width">
+          <div className="phone-gate-card">
+            <div className="gate-card-top">
+              <div className="gate-icon"><Smartphone size={25} /></div>
+              <span className="gate-chip"><span className="live-dot" /> PERSONAL SPIN PASS</span>
+            </div>
+            <span className="eyebrow"><span className="eyebrow-line" /> Your chance to win</span>
+            <h1>One spin.<br /><em>Something useful.</em></h1>
+            <p className="gate-description">Enter your mobile number to check your spin eligibility and unlock the wheel.</p>
+
+            <form className="phone-form" noValidate onSubmit={handleContinue}>
+              <label htmlFor="mobile-number">Indian mobile number</label>
+              <div className={`phone-input${mobileError ? ' has-error' : ''}`}>
+                <span className="country-code">+91</span>
+                <span className="phone-divider" />
+                <input
+                  autoComplete="tel-national"
+                  id="mobile-number"
+                  inputMode="numeric"
+                  maxLength={12}
+                  onChange={(event) => {
+                    const digits = event.currentTarget.value.replace(/\D/g, '');
+                    const nationalNumber = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+                    setMobileNumber(nationalNumber.slice(0, 10));
+                    setMobileError(null);
+                    setEligibilityMessage(null);
+                  }}
+                  pattern="[0-9]{10}"
+                  placeholder="10-digit number"
+                  type="tel"
+                  value={mobileNumber}
+                  aria-describedby={mobileError ? 'mobile-number-error' : undefined}
+                  aria-invalid={Boolean(mobileError)}
+                  required
+                />
+                <span className="phone-digit-count">{mobileNumber.length}/10</span>
+              </div>
+              {mobileError && <p className="field-error" id="mobile-number-error" role="alert">{mobileError}</p>}
+              {eligibilityMessage && <p className="field-error" role="alert">{eligibilityMessage}</p>}
+              {storageError && <p className="field-error" role="alert">{storageError}</p>}
+              <button className="continue-button" type="submit" disabled={Boolean(storageError)}>
+                Continue to Spin <ArrowRight size={18} />
+              </button>
+            </form>
+
+            <div className="gate-assurance">
+              <div className="gate-assurance-icon"><ShieldCheck size={19} /></div>
+              <div><strong>Just enter your number.</strong><span>No OTP, login, or account required.</span></div>
+            </div>
+            <p className="privacy-note">Your number stays in this browser’s local storage.</p>
+          </div>
+        </section>
+      )}
 
       {isResultOpen && result && winningPrize && (
         <div className="prize-modal-backdrop" role="presentation" onClick={() => setIsResultOpen(false)}>
