@@ -1,17 +1,17 @@
 {
   "name": "PrizeDrop — Win Something Useful",
   "short_name": "PrizeDrop",
-  "description": "A fair, server-secured prize wheel for practical tech accessories.",
-  "start_url": "/",
-  "scope": "/",
-  "id": "/",
+  "description": "A weighted prize wheel for practical tech accessories.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#eef5f4",
-  "theme_color": "#1b3b4b",
+  "background_color": "#080d21",
+  "theme_color": "#080d21",
   "icons": [
     {
-      "src": "/pwa-icon.svg",
+      "src": "./pwa-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

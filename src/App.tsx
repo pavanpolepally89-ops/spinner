@@ -7,7 +7,6 @@ import {
   CircleHelp,
   Gift,
   Headphones,
-  LockKeyhole,
   LoaderCircle,
   PackageCheck,
   RefreshCcw,
@@ -32,19 +31,17 @@ type Prize = {
 };
 
 const prizes: Prize[] = [
-  { key: 'screen_guard', name: 'Screen Guard', probability: 15, active: true, color: '#ffb4a2', icon: ShieldCheck, imageUrl: 'https://images.pexels.com/photos/8066712/pexels-photo-8066712.png?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Smartphones arranged on white geometric steps' },
-  { key: 'charging_cable_65w', name: '65W Charging Cable', probability: 5, active: true, color: '#9bd6d2', icon: Zap, imageUrl: 'https://images.pexels.com/photos/3921713/pexels-photo-3921713.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'USB-C charging cable on a marble surface' },
-  { key: 'mobile_holder', name: 'Mobile Holder', probability: 20, active: true, color: '#ffc96b', icon: Smartphone, imageUrl: 'https://images.pexels.com/photos/16003896/pexels-photo-16003896.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Smartphone resting on a desk holder' },
-  { key: 'wired_earphones_35mm', name: '3.5mm Wired Earphones', probability: 20, active: true, color: '#a9c7e8', icon: Headphones, imageUrl: 'https://images.pexels.com/photos/1540237/pexels-photo-1540237.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'White wired earphones displayed on a green background' },
-  { key: 'neckband', name: 'Neckband', probability: 0, active: false, color: '#d8dde3', icon: Headphones, imageUrl: 'https://images.pexels.com/photos/1432236/pexels-photo-1432236.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Black headphones with a visible cord' },
-  { key: 'dust_protection_cover', name: 'Dust Protection Cover', probability: 10, active: true, color: '#f4d7a1', icon: PackageCheck, imageUrl: 'https://images.pexels.com/photos/11081352/pexels-photo-11081352.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Hands cleaning a smartphone in an organized workspace' },
-  { key: 'earbuds', name: 'Earbuds', probability: 0, active: false, color: '#d8dde3', icon: Headphones, imageUrl: 'https://images.pexels.com/photos/1432236/pexels-photo-1432236.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Black headphones with a visible cord' },
-  { key: 'cable_protector', name: 'Cable Protector', probability: 30, active: true, color: '#f38f9e', icon: Cable, imageUrl: 'https://images.pexels.com/photos/37340/promotional-products-promotional-items-promo-gifts-promo-items.jpg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Laptop and smartphone connected by a USB cable' },
+  { key: 'screen_guard', name: 'Screen Guard', probability: 15, active: true, color: '#ff5c7a', icon: ShieldCheck, imageUrl: `${import.meta.env.BASE_URL}prizes/screen-guard.jpeg`, imageAlt: 'Phone screen protector shown on a smartphone' },
+  { key: 'charging_cable_65w', name: '65W Charging Cable', probability: 5, active: true, color: '#20d4c2', icon: Zap, imageUrl: `${import.meta.env.BASE_URL}prizes/charging-cable.jpeg`, imageAlt: 'Red 65W USB-C fast charging cable' },
+  { key: 'mobile_holder', name: 'Mobile Holder', probability: 20, active: true, color: '#ffc928', icon: Smartphone, imageUrl: 'https://images.pexels.com/photos/16003896/pexels-photo-16003896.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'Smartphone resting on a desk holder' },
+  { key: 'wired_earphones_35mm', name: '3.5mm Wired Earphones', probability: 20, active: true, color: '#478cff', icon: Headphones, imageUrl: 'https://images.pexels.com/photos/1540237/pexels-photo-1540237.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', imageAlt: 'White wired earphones displayed on a green background' },
+  { key: 'neckband', name: 'Neckband', probability: 0, active: false, color: '#995bff', icon: Headphones, imageUrl: `${import.meta.env.BASE_URL}prizes/neckband.jpeg`, imageAlt: 'Wireless neckband headphones' },
+  { key: 'dust_protection_cover', name: 'Dust Protection Cover', probability: 10, active: true, color: '#ff8b38', icon: PackageCheck, imageUrl: `${import.meta.env.BASE_URL}prizes/waterproof-phone-pouch.jpeg`, imageAlt: 'Pink waterproof phone protection pouch' },
+  { key: 'earbuds', name: 'Earbuds', probability: 0, active: false, color: '#14c8df', icon: Headphones, imageUrl: `${import.meta.env.BASE_URL}prizes/earbuds.jpeg`, imageAlt: 'Wireless earbuds with a charging case' },
+  { key: 'cable_protector', name: 'Cable Protector', probability: 30, active: true, color: '#f13f9c', icon: Cable, imageUrl: `${import.meta.env.BASE_URL}prizes/cable-protector.jpeg`, imageAlt: 'Colorful cable protectors for charging cables' },
 ];
 
 const sectorAngle = 360 / prizes.length;
-const activePrizes = prizes.filter((prize) => prize.active);
-const totalProbability = activePrizes.reduce((sum, prize) => sum + prize.probability, 0);
 const wheelBackground = `conic-gradient(from -22.5deg, ${prizes
   .map((prize, index) => `${prize.color} ${index * sectorAngle}deg ${(index + 1) * sectorAngle}deg`)
   .join(', ')})`;
@@ -118,7 +115,7 @@ function App() {
           <div className="brand-mark"><Sparkles size={16} strokeWidth={2.5} /></div>
           <span>prize<span className="brand-accent">drop</span></span>
         </div>
-        <div className="topbar-note"><LockKeyhole size={14} /> Server-secured draw</div>
+        <div className="topbar-note"><span className="live-dot" /> Ready to play</div>
       </nav>
 
       <section className="hero page-width">
@@ -126,13 +123,13 @@ function App() {
           <div className="eyebrow"><span className="eyebrow-line" /> Your chance to win</div>
           <h1>One spin.<br /><em>Something useful.</em></h1>
           <p className="hero-description">
-            Pick up a practical tech essential for your everyday carry. Every result is drawn securely, then the wheel brings it to life.
+            Pick up a practical tech essential for your everyday carry. Every result is drawn for you, then the wheel brings it to life.
           </p>
           <div className="hero-proof">
             <div className="proof-icon"><ShieldCheck size={20} /></div>
             <div>
               <strong>Fair by design</strong>
-              <span>One backend draw. No guesses on your screen.</span>
+              <span>Weighted draws shown clearly on screen.</span>
             </div>
           </div>
         </div>
@@ -154,7 +151,7 @@ function App() {
                 <div
                   className={`wheel-label${prize.active ? '' : ' is-disabled'}`}
                   key={prize.key}
-                  style={{ transform: `rotate(${angle}deg) translateY(-132px) rotate(${-angle}deg)` }}
+                  style={{ transform: `rotate(${angle}deg) translateY(calc(-1 * var(--label-radius))) rotate(${-angle}deg)` }}
                 >
                   <span>{prize.name}</span>
                   <small>{prize.active ? `${prize.probability}%` : 'not in draw'}</small>
@@ -178,7 +175,7 @@ function App() {
             {isDrawing ? <LoaderCircle className="spin-icon" size={20} /> : <ArrowRight size={20} />}
             <span>{isDrawing ? 'Waiting for your result' : 'Spin to reveal'}</span>
           </button>
-          <p className="button-note"><LockKeyhole size={13} /> The result is selected securely before the wheel moves.</p>
+          <p className="button-note"><Sparkles size={13} /> Your prize is revealed after the spin.</p>
           {error && <p className="error-message" role="alert">{error}</p>}
         </div>
       </section>
@@ -190,7 +187,7 @@ function App() {
             <div className="result-copy">
               <span className="result-label"><CheckCircle2 size={15} /> Your prize is confirmed</span>
               <h2>{result.prizeName}</h2>
-              <p>That was a {result.probability}% chance. Your draw has been recorded securely.</p>
+              <p>That was a {result.probability}% chance. Your draw is complete.</p>
             </div>
             <button className="secondary-button" onClick={handleDraw} disabled={isDrawing} type="button">Spin again <RefreshIcon /></button>
           </div>
@@ -205,7 +202,6 @@ function App() {
             <span className="eyebrow"><span className="eyebrow-line" /> The odds, clearly</span>
             <h2>Every prize has<br /><em>its own moment.</em></h2>
           </div>
-          <div className="total-badge"><strong>{totalProbability}%</strong><span>active odds<br />in the draw</span></div>
         </div>
         <div className="odds-grid">
           {prizes.map((prize) => {
@@ -214,7 +210,6 @@ function App() {
               <div className={`odds-card${prize.active ? '' : ' is-locked'}`} key={prize.key}>
                 <div className="odds-icon" style={{ backgroundColor: prize.color }}><PrizeIcon size={18} /></div>
                 <div className="odds-name"><strong>{prize.name}</strong><span>{prize.active ? 'Eligible prize' : 'Permanently excluded'}</span></div>
-                <strong className="odds-value">{prize.probability}%</strong>
               </div>
             );
           })}
@@ -234,7 +229,7 @@ function App() {
             <div className="modal-content">
               <span className="result-label"><CheckCircle2 size={15} /> Prize unlocked</span>
               <h2 id="prize-dialog-title">{result.prizeName}</h2>
-              <p>You landed on a {result.probability}% chance. Your result is confirmed and recorded.</p>
+              <p>You landed on a {result.probability}% chance. Your result is confirmed.</p>
               <button className="modal-action" type="button" onClick={() => setIsResultOpen(false)}>Keep my prize <CheckCircle2 size={17} /></button>
             </div>
           </div>
