@@ -154,7 +154,7 @@ function App() {
                   style={{ transform: `rotate(${angle}deg) translateY(calc(-1 * var(--label-radius))) rotate(${-angle}deg)` }}
                 >
                   <span>{prize.name}</span>
-                  <small>{prize.active ? `${prize.probability}%` : 'not in draw'}</small>
+                  <small>{prize.active ? 'in draw' : 'not in draw'}</small>
                 </div>
               );
             })}
