@@ -187,7 +187,7 @@ function App() {
             <div className="result-copy">
               <span className="result-label"><CheckCircle2 size={15} /> Your prize is confirmed</span>
               <h2>{result.prizeName}</h2>
-              <p>That was a {result.probability}% chance. Your draw is complete.</p>
+              <p>Your draw is complete.</p>
             </div>
             <button className="secondary-button" onClick={handleDraw} disabled={isDrawing} type="button">Spin again <RefreshIcon /></button>
           </div>
@@ -229,7 +229,7 @@ function App() {
             <div className="modal-content">
               <span className="result-label"><CheckCircle2 size={15} /> Prize unlocked</span>
               <h2 id="prize-dialog-title">{result.prizeName}</h2>
-              <p>You landed on a {result.probability}% chance. Your result is confirmed.</p>
+              <p>Your result is confirmed.</p>
               <button className="modal-action" type="button" onClick={() => setIsResultOpen(false)}>Keep my prize <CheckCircle2 size={17} /></button>
             </div>
           </div>
